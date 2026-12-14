@@ -3,6 +3,8 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+permissions:
+  contents: write
 jobs:
   apk:
     runs-on: ubuntu-latest
@@ -29,3 +31,9 @@ jobs:
         with:
           name: orbit-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
+      - name: Publish release
+        run: |
+          cp android/app/build/outputs/apk/debug/app-debug.apk orbit.apk
+          gh release create "v1.0.$GITHUB_RUN_NUMBER" orbit.apk --target "$GITHUB_SHA" --title "Orbit v1.0.$GITHUB_RUN_NUMBER" --notes "Android APK" --latest
+        env:
+          GH_TOKEN: ${{ github.token }}
