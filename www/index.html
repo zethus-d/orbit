@@ -1163,9 +1163,7 @@ function schedule(){
 
 function courses(){
  if(openC){const c=S.courses.find(x=>x.id===openC);if(c)return courseView(c);openC=null}
- const pend=ICAI.filter(P=>!S.courses.some(c=>c.name===P.n)),pc=pend.reduce((a,P)=>a+icaiCount(P).ch,0);
- const ban=pend.length?`<div class="card" style="margin-bottom:16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap"><div style="flex:1;min-width:220px"><b>CA Intermediate syllabus</b><br><small class="mu">${pend.length} ICAI papers · ${pc} chapters, ready to import as courses.</small></div><button class="btn g" id="imp-icai">Import syllabus</button></div>`:'';
- return ban+`<div class="grid g2">${S.courses.map(c=>{const a=topicsOf(c);return `<button class="card ccard" data-oc="${c.id}"><div style="display:flex;gap:10px;align-items:center"><span class="dot" style="background:${c.color}"></span><h2 style="margin:0;flex:1">${esc(c.name)}</h2><b>${pct(c)}%</b></div><p class="mu" style="margin:10px 0 8px">${c.chapters.length} chapters · ${a.length} topics · ${a.filter(t=>t.status==='Completed').length} completed<br>${c.lectures.filter(l=>l.status==='Watched').length}/${c.lectures.length} lectures · ${c.questions.filter(q=>q.status==='Solved').length}/${c.questions.length} questions · ${c.files.length} files</p><div class="bar"><i style="width:${pct(c)}%;background:${c.color}"></i></div></button>`}).join('')||'<p class="empty">No courses yet. Use “New course” to start.</p>'}</div>`}
+ return `<div class="grid g2">${S.courses.map(c=>{const a=topicsOf(c);return `<button class="card ccard" data-oc="${c.id}"><div style="display:flex;gap:10px;align-items:center"><span class="dot" style="background:${c.color}"></span><h2 style="margin:0;flex:1">${esc(c.name)}</h2><b>${pct(c)}%</b></div><p class="mu" style="margin:10px 0 8px">${c.chapters.length} chapters · ${a.length} topics · ${a.filter(t=>t.status==='Completed').length} completed<br>${c.lectures.filter(l=>l.status==='Watched').length}/${c.lectures.length} lectures · ${c.questions.filter(q=>q.status==='Solved').length}/${c.questions.length} questions · ${c.files.length} files</p><div class="bar"><i style="width:${pct(c)}%;background:${c.color}"></i></div></button>`}).join('')||'<p class="empty">No courses yet. Use “New course” to start.</p>'}</div>`}
 
 const DB=new Promise((res,rej)=>{try{const r=indexedDB.open('orbit-files',1);r.onupgradeneeded=()=>r.result.createObjectStore('f');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}});DB.catch(()=>{});
 const fio=(m,f)=>DB.then(d=>new Promise((res,rej)=>{const t=d.transaction('f',m),q=f(t.objectStore('f'));t.oncomplete=()=>res(q&&q.result);t.onerror=()=>rej(t.error)}));
@@ -1418,52 +1416,6 @@ function pwire(c){
   ['dragenter','dragover'].forEach(n=>z.addEventListener(n,e=>{if(isF(e)){e.preventDefault();z.classList.add('on')}}));
   z.addEventListener('dragleave',e=>{if(!z.contains(e.relatedTarget))z.classList.remove('on')});
   z.addEventListener('drop',e=>{z.classList.remove('on');if(!isF(e))return;e.preventDefault();const sel=M.querySelector('[data-pd="'+id+'"]');keep();addFiles(c,[...e.dataTransfer.files],sel?sel.value:'h:'+id)})}}
-/* ---- ICAI CA Intermediate syllabus (papers, chapters, units). Source: icai.org/post/intermediate-nset, study material pages ---- */
-const ICAI=[
-{g:'Group I',n:'Paper 1: Advanced Accounting',c:'#6c55f0',ch:[
- 'Introduction to Accounting Standards','Framework for Preparation and Presentation of Financial Statements','Applicability of Accounting Standards',
- ['Presentation & Disclosures Based Accounting Standards',['AS 1 Disclosure of Accounting Policies','AS 3 Cash Flow Statement','AS 17 Segment Reporting','AS 18 Related Party Disclosures','AS 20 Earnings Per Share','AS 24 Discontinuing Operations','AS 25 Interim Financial Reporting']],
- ['Assets Based Accounting Standards',['AS 2 Valuation of Inventory','AS 10 Property, Plant and Equipment','AS 13 Accounting for Investments','AS 16 Borrowing Costs','AS 19 Leases','AS 26 Intangible Assets','AS 28 Impairment of Assets']],
- ['Liabilities Based Accounting Standards',['AS 15 Employee Benefits','AS 29 (Revised) Provisions, Contingent Liabilities and Contingent Assets']],
- ['Accounting Standards Based on Items Impacting Financial Statement',['AS 4 Contingencies and Events occurring after the Balance Sheet Date','AS 5 Net Profit or Loss for the Period, Prior Period Items and Changes in Accounting Policies','AS 11 The Effects of Changes in Foreign Exchange Rates','AS 22 Accounting for Taxes on Income']],
- ['Revenue Based Accounting Standards',['AS 7 Construction Contracts','AS 9 Revenue Recognition']],
- ['Other Accounting Standards',['AS 12 Accounting for Government Grants','AS 14 Accounting for Amalgamations']],
- ['Accounting Standards for Consolidated Financial Statement',['AS 21 Consolidated Financial Statements','AS 23 Accounting for Investments in Associates in Consolidated Financial Statements','AS 27 Financial Reporting of Interests in Joint Ventures']],
- ['Financial Statements of Companies',['Preparation of Financial Statements','Cash Flow Statement']],
- 'Buyback of Securities','Amalgamation of Companies','Internal Reconstruction','Accounting for Branches including Foreign Branches']},
-{g:'Group I',n:'Paper 2: Corporate and Other Laws',c:'#c084fc',ch:[
- 'Preliminary','Incorporation of Company and Matters Incidental Thereto','Prospectus and Allotment of Securities','Share Capital and Debentures','Acceptance of Deposits by Companies','Registration of Charges',
- 'Management & Administration','Declaration and Payment of Dividend','Accounts of Companies','Audit and Auditors','Companies Incorporated Outside India','The Limited Liability Partnership Act, 2008'],
- ch2:['The General Clauses Act, 1897','Interpretation of Statutes','The Foreign Exchange Management Act, 1999']},
-{g:'Group I',n:'Paper 3A: Taxation – Income-tax Law',c:'#ff7a45',ch:[
- 'Basic Concepts','Residential Status and Scope of Total Income',
- ['Heads of Income',['Salaries','Income from House Property','Profits and Gains of Business or Profession','Capital Gains','Income from Other Sources']],
- 'Income of Other Persons included in Total Income of Assessee','Set-Off or Carry Forward and Set-off of Losses','Deductions from Gross Total Income','Tax Deduction or Collection at Source and Advance Tax','Provisions for filing Return of Income and Self Assessment','Income Tax Liability - Computation and Optimisation']},
-{g:'Group I',n:'Paper 3B: Taxation – Goods and Services Tax',c:'#ffb454',ch:[
- 'GST in India - An Introduction','Supply under GST','Charge of GST','Place of Supply','Exemptions from GST','Time of Supply','Value of Supply','Input Tax Credit','Registration','Tax Invoice; Credit and Debit Notes','Accounts and Records','E-Way Bill','Payment of Tax','Tax Deduction at Source and Collection of Tax at Source','Returns']},
-{g:'Group II',n:'Paper 4: Cost and Management Accounting',c:'#3ddc97',ch:[
- 'Introduction to Cost and Management Accounting','Material Cost','Employee Cost and Direct Expenses','Overheads – Absorption Costing Method','Activity Based Costing','Cost Sheet','Cost Accounting Systems','Unit & Batch Costing','Job Costing','Process & Operation Costing','Joint Products and By Products','Service Costing','Standard Costing','Marginal Costing','Budgets and Budgetary Control']},
-{g:'Group II',n:'Paper 5: Auditing and Ethics',c:'#4cc9f0',ch:[
- 'Nature, Objective and Scope of Audit','Audit Strategy, Audit Planning and Audit Programme','Risk Assessment and Internal Control','Audit Evidence','Audit of Items of Financial Statements','Audit Documentation','Completion and Review','Audit Report','Special Features of Audit of Different Type of Entities','Audit of Banks','Ethics and Terms of Audit Engagements']},
-{g:'Group II',n:'Paper 6A: Financial Management',c:'#3b82f6',ch:[
- 'Scope and Objectives of Financial Management','Types of Financing','Financial Analysis and Planning – Ratio Analysis','Cost of Capital','Financing Decisions – Capital Structure','Financing Decisions – Leverages','Investment Decisions','Dividend Decision',
- ['Management of Working Capital',['Introduction to Working Capital Management','Treasury and Cash Management','Management of Inventory','Management of Receivables','Management of Payables (Creditors)','Financing of Working Capital']]]},
-{g:'Group II',n:'Paper 6B: Strategic Management',c:'#f7a8d6',ch:[
- 'Introduction to Strategic Management','Strategic Analysis: External Environment','Strategic Analysis: Internal Environment','Strategic Choices','Strategy Implementation and Evaluation']}];
-function icaiChapters(P){const mkc=(x,i,pre)=>{const t=Array.isArray(x)?x[0]:x,u=Array.isArray(x)?x[1]:null;
-  return{id:uid(),name:pre+'Ch '+(i+1)+' · '+t,topics:(u||['Full chapter']).map((n,j)=>({id:uid(),name:u?'Unit '+(j+1)+' · '+n:n,status:'Not started',date:''}))}};
- return P.ch.map((x,i)=>mkc(x,i,'')).concat((P.ch2||[]).map((x,i)=>mkc(x,i,'Other Laws · ')))}
-const icaiCount=P=>{const C=icaiChapters(P);return{ch:C.length,tp:C.reduce((a,c)=>a+c.topics.length,0)}};
-function icaiDialog(){const d=$('#dlg'),fm=$('#frm');let g='';
- const rows=ICAI.map((P,i)=>{const ex=S.courses.some(c=>c.name===P.n),n=icaiCount(P),hd=P.g!==g?(g=P.g,`<div class="img3">${P.g}</div>`):'';
-  return hd+`<label class="imr ${ex?'dis':''}"><input type="checkbox" data-ip="${i}" ${ex?'disabled':'checked'}><span class="dot" style="background:${P.c}"></span><b>${esc(P.n)}</b><small>${ex?'already added':n.ch+' chapters · '+n.tp+' topics'}</small></label>`}).join('');
- fm.onsubmit=e=>e.preventDefault();
- fm.innerHTML=`<h2>Import CA Intermediate syllabus</h2><p class="mu" style="margin:-4px 0 6px;font-size:13px">Papers become courses, chapters become chapters, and units become topics. Chapters with no units get one “Full chapter” topic so you can still track them. Nothing you already have is changed.</p>${rows}<p class="mu" style="font-size:12px;margin-top:12px">Source: ICAI Intermediate (New Scheme) study material pages: May 2027 onwards for Papers 1, 2, 4, 5, 6B; May 2027–Jan 2028 for Paper 3; Paper 6A is the May 2026 edition (no May 2027 edition listed yet).</p><div class="act"><button type="button" class="btn g" id="ic-c">Cancel</button><button type="button" class="btn" id="ic-go">Import selected</button></div>`;
- $('#ic-c').onclick=()=>d.close();
- $('#ic-go').onclick=()=>{const sel=[...fm.querySelectorAll('[data-ip]:checked')].map(x=>ICAI[+x.dataset.ip]);if(!sel.length){toast('Pick at least one paper');return}
-  sel.forEach(P=>S.courses.push({id:uid(),name:P.n,color:P.c,chapters:icaiChapters(P),lectures:[],files:[],questions:[],folders:[]}));
-  save();d.close();render();toast(sel.length+(sel.length>1?' courses imported':' course imported'))};
- d.showModal()}
 function mmove(c,ids,key){let n=0;const fo=key.startsWith('f:')?key.slice(2):'',rf=fo?'':key;ids.forEach(i=>{const f=c.files.find(x=>x.id===i);if(!f)return;if(fo?f.folder===fo:(!vfo(c,f)&&f.ref===rf))return;if(fo)f.folder=fo;else{f.folder='';f.ref=rf}n++});msel.clear();save();render();toast(n?n+(n>1?' files moved':' file moved'):'Already there')}
 function editFolder(c,fo0){const n=!fo0,fo=fo0||{id:uid(),name:'',color:''};
  form(n?'New folder':'Edit folder',[{k:'name',label:'Folder name',val:fo.name,req:1},{k:'color',label:'Color (default: this course’s color)',type:'color',val:fo.color||c.color}],
@@ -1593,7 +1545,6 @@ function render(){
  all('[data-wne]',b=>b.onclick=()=>editEvent(null,b.dataset.wne));
  all('[data-f]',b=>b.onclick=()=>{evFilter=b.dataset.f;render()});
  all('[data-oc]',b=>b.onclick=()=>{openC=b.dataset.oc;render()});
- if($('#imp-icai'))$('#imp-icai').onclick=icaiDialog;
  all('.day',d=>{d.onclick=()=>dayMenu(d.dataset.d);d.onkeydown=e=>{if(e.key==='Enter')dayMenu(d.dataset.d)}});
  if($('#ep'))$('#ep').onclick=()=>{view='settings';location.hash='settings';render()};
  all('[data-hd]',b=>b.onclick=()=>toggleH(b.dataset.h,b.dataset.hd));
@@ -1740,7 +1691,7 @@ function themeWave(fn,ev){
 /* ===== first-launch onboarding + app tour ===== */
 const TOUR=[
  {t:'Welcome to Orbit',x:'Orbit helps you plan what to study, track what you finish and revise on time. Here is how to get going.'},
- {s:'#nav [data-v="courses"]',t:'1. Add your courses',x:'Start here. Create a course, then break it into chapters and topics. Each course also tracks lectures, materials, questions and revision. You can import the CA Intermediate syllabus instead of typing it all.'},
+ {s:'#nav [data-v="courses"]',t:'1. Add your courses',x:'Start here. Create a course, then break it into chapters and topics. Each course also tracks lectures, materials, questions and revision.'},
  {s:'#nav [data-v="schedule"]',t:'2. Plan your study',x:'Give topics a date and time so they land in your plan. Your schedule is what keeps you on track each day.'},
  {s:'#nav [data-v="calendar"]',t:'3. See the whole picture',x:'View everything by month, week or day: your scheduled topics, lectures and events in one place.'},
  {s:'#nav [data-v="events"]',t:'4. Add classes, tests and deadlines',x:'Put dates that matter here so nothing sneaks up on you.'},
