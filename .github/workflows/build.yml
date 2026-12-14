@@ -22,6 +22,8 @@ jobs:
         env:
           KEY: ${{ secrets.DEBUG_KEYSTORE_B64 }}
       - run: npx cap add android && npx cap sync android
+      - name: Set app icon
+        run: cp -r res/. android/app/src/main/res/
       - name: Use Maven mirror
         run: |
           find android node_modules/@capacitor -name '*.gradle' -exec sed -i "s#mavenCentral()#maven { url = 'https://maven-central.storage-download.googleapis.com/maven2/' }\n        mavenCentral()#g" {} +
